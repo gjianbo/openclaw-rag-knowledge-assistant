@@ -1,0 +1,29 @@
+# RAG 知识库项目忽略规则
+
+# 本地敏感配置 (含密码、API Key)
+rag-config.local.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# 日志
+logs/
+*.log
+
+# 本地向量库缓存
+vectorstore/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统
+.DS_Store
+Thumbs.db

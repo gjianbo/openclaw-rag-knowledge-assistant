@@ -1,0 +1,114 @@
+# RAG 配置文件
+# 用于配置向量数据库、Embedding 模型和检索参数
+#
+# ============================================================
+# 敏感信息管理：
+#   本文件可安全提交 Git。密码、API Key 等敏感信息请写入
+#   rag-config.local.yaml（已加入 .gitignore），程序会自动合并。
+#
+#   合并优先级：rag-config.local.yaml > rag-config.yaml > 环境变量
+#
+#   rag-config.local.yaml 示例：
+#     rag:
+#       vectorstore:
+#         pgvector:
+#           password: your_password
+#       embedding:
+#         api_key: sk-xxxx
+# ============================================================
+
+rag:
+  enabled: true
+
+  # ============================================================
+  # 向量数据库配置 (PostgreSQL + pgvector)
+  # ============================================================
+  vectorstore:
+    # 敏感字段 (host/port/password 等) 建议放在 rag-config.local.yaml
+    pgvector:
+      host: ""                  # 必填：数据库地址（建议写入 rag-config.local.yaml）
+      port: 5432                 # 端口
+      database: ""              # 必填：数据库名
+      user: ""                  # 必填：用户名
+      password: ""              # 必填：密码（请在 rag-config.local.yaml 中配置）
+      collection: knowledge_base # 知识库集合名
+      dimensions: 1024           # 向量维度 (必须与 embedding 模型一致)
+      distance_metric: cosine    # 距离度量: cosine | l2 | inner_product
+
+  # ============================================================
+  # Embedding 模型配置
+  # 通过 type 字段切换后端：api / ollama
+  # ============================================================
+  embedding:
+    # --- 方式一：OpenAI 兼容 API（硅基流动、OpenAI、DeepSeek 等）---
+    type: api
+    model: ""                                      # 必填：模型名称
+    api_url: ""                                    # 必填：Embedding API 地址
+    api_key: ""                                    # 必填：请在 rag-config.local.yaml 中配置
+    api_key_env: EMBEDDING_API_KEY                 # 或通过环境变量读取
+    dimensions: 1024      # 向量维度
+
+    # --- 方式二：Ollama 本地服务 ---
+    # type: ollama
+    # model: nomic-embed-text-v2-moe
+    # api_url: http://localhost:11434   # Ollama 地址
+    # dimensions: 1024
+
+  # ============================================================
+  # 检索参数
+  # ============================================================
+  retrieval:
+    top_k: null           # 必填：返回最相关的 K 个片段（正整数）
+    score_threshold: 0.6   # 相似度阈值 (0-1)
+    include_metadata: true # 是否包含元数据 (来源、页码等)
+
+  # ============================================================
+  # 文本分块参数
+  # ============================================================
+  chunking:
+    chunk_size: 500       # 每块字数
+    chunk_overlap: 50     # 重叠字数
+
+  # ============================================================
+  # 知识库配置
+  # ============================================================
+  #
+  # 分类规则：第一级子目录自动成为知识库分类
+  #
+  #   knowledge/
+  #   ├── 学习/            → 分类 = "学习"
+  #   │   ├── Python.pdf
+  #   │   └── 算法导论.md
+  #   ├── 哲学/            → 分类 = "哲学"
+  #   │   └── 理想国.pdf
+  #   ├── 历史/            → 分类 = "历史"
+  #   │   └── 明朝那些事儿.docx
+  #   └── 杂项笔记.txt     → 分类 = "默认" (根目录文件)
+  #
+  # 管理分类目录：
+  #   python manage_categories.py list           # 列出所有分类
+  #   python manage_categories.py create 哲学     # 创建分类目录
+  #   python manage_categories.py rename 哲学 西方哲学  # 改名
+  #   python manage_categories.py merge A B       # 合并分类
+  #
+  knowledge_bases:
+    - name: default
+      path: ""           # 必填：知识库根目录，例如 D:/knowledge
+      description: 主知识库 (第一级子目录自动成为分类)
+      enabled: true
+
+    # 可以添加多个知识库根目录 (每个目录独立识别分类)
+    # - name: work-docs
+    #   path: D:/Documents/work-knowledge
+    #   description: 工作文档知识库
+    #   enabled: true
+    #
+    # - name: personal
+    #   path: E:/Books/personal-library
+    #   description: 个人藏书库
+    #   enabled: true
+
+# 日志配置
+logging:
+  level: INFO
+  file: ./logs/rag.log
